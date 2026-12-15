@@ -713,5 +713,36 @@
                 "T": -1
             }
         ]
+    },
+    "/heatingCircuits/hc1/holidayMode/activated": {
+        "id": "/heatingCircuits/hc1/holidayMode/activated",
+        "type": "stringValue",
+        "recordable": 0,
+        "writeable": 1,
+        "value": "off"
+    },
+    "/heatingCircuits/hc1/holidayMode/start": {
+        "id": "/heatingCircuits/hc1/holidayMode/start",
+        "type": "stringValue",
+        "recordable": 0,
+        "writeable": 1,
+        "value": "2000-01-01T00:00:00"
+    },
+    "/heatingCircuits/hc1/holidayMode/end": {
+        "id": "/heatingCircuits/hc1/holidayMode/end",
+        "type": "stringValue",
+        "recordable": 0,
+        "writeable": 1,
+        "value": "2000-01-01T00:00:00"
+    },
+    "/heatingCircuits/hc1/holidayMode/temperature": {
+        "id": "/heatingCircuits/hc1/holidayMode/temperature",
+        "type": "floatValue",
+        "recordable": 0,
+        "writeable": 1,
+        "value": 10.0,
+        "unitOfMeasure": "C",
+        "minValue": 5.0,
+        "maxValue": 30.0
     }
 }

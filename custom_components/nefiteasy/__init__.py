@@ -14,6 +14,7 @@ __all__ = ["NefitEasy", "NefitEasyConfigEntry"]
 PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.CLIMATE,
+    Platform.DATETIME,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,

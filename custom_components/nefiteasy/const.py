@@ -12,6 +12,7 @@ from homeassistant.const import (
 
 from .models import (
     NefitBinarySensorEntityDescription,
+    NefitDateTimeEntityDescription,
     NefitEntityDescription,
     NefitNumberEntityDescription,
     NefitSelectEntityDescription,
@@ -102,6 +103,29 @@ HOT_WATER_PROGRAM = NefitBinarySensorEntityDescription(
 
 HOT_WATER_NEXT_SWITCHPOINT = NefitEntityDescription(
     key="hot_water_next_switchpoint", url=DHW_CIRCUIT + "dhwNextSwitchpoint"
+)
+
+HOLIDAY_MODE = "/heatingCircuits/hc1/holidayMode/"
+# The thermostat writes and reads these dates in local time, to the minute.
+HOLIDAY_DATE_FORMAT = "%Y-%m-%dT%H:%M:00"
+# End date for a holiday "until turned off"; the thermostat accepts it.
+HOLIDAY_UNTIL_OFF = "2099-12-31T23:59:00"
+
+# Whether the holiday is running now. The thermostat sets it from the
+# activated switch and the dates; writing it alone ends after ~30 s.
+HOLIDAY_STATUS = NefitEntityDescription(
+    key="holiday_status", url=HOLIDAY_MODE + "status"
+)
+HOLIDAY_START = NefitEntityDescription(key="holiday_start", url=HOLIDAY_MODE + "start")
+
+DATETIMES: tuple[NefitDateTimeEntityDescription, ...] = (
+    NefitDateTimeEntityDescription(
+        key="holiday_end",
+        name="Holiday end",
+        url=HOLIDAY_MODE + "end",
+        icon="mdi:calendar-end",
+        entity_registry_enabled_default=False,
+    ),
 )
 
 name = "name"
@@ -286,11 +310,11 @@ SWITCHES: tuple[NefitSwitchEntityDescription, ...] = (
         icon="mdi:water-boiler-auto",
         entity_registry_enabled_default=False,
     ),
+    # "Vakantie" in the app: the activated switch, see NefitHolidayMode.
     NefitSwitchEntityDescription(
         key="holiday_mode",
         name="Holiday mode",
-        url="/heatingCircuits/hc1/holidayMode/status",
-        short="HMD",
+        url=HOLIDAY_MODE + "activated",
         icon="mdi:briefcase-outline",
         entity_registry_enabled_default=False,
     ),
@@ -363,6 +387,17 @@ NUMBERS: tuple[NefitNumberEntityDescription, ...] = (
         native_min_value=0,
         native_max_value=60,
         native_step=1,
+        entity_registry_enabled_default=False,
+    ),
+    NefitNumberEntityDescription(
+        key="holiday_temperature",
+        name="Holiday temperature",
+        url=HOLIDAY_MODE + "temperature",
+        icon="mdi:thermometer-low",
+        unit=UnitOfTemperature.CELSIUS,
+        native_min_value=5,
+        native_max_value=30,
+        native_step=0.5,
         entity_registry_enabled_default=False,
     ),
     NefitNumberEntityDescription(

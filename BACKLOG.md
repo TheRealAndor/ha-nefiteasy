@@ -11,7 +11,7 @@ Ideas and open work for upcoming versions. Tick an item when it ships and mentio
 - [ ] Dutch translation and translatable entity names
 - [x] Gas usage per day, split into hot water and heating
 - [ ] Gas usage for LPG and the full history
-- [ ] Holiday mode that does not switch off after a minute
+- [x] Holiday mode that does not switch off after a minute
 - [ ] Action to read or write any endpoint
 - [ ] Icons for the Manual and Clock presets
 - [ ] Hot water off while sleeping and after leaving
@@ -96,6 +96,19 @@ Turning on `holiday_mode` from Home Assistant switches it off again after about 
 - When turning on, also write a start and end date, for example from now until a configurable number of days ahead, or until it is turned off
 - Expose the end date (`/heatingCircuits/hc1/holidayMode/end`, datetime) and the holiday temperature (`holidayMode/temperature`, number, 10.0 °C on the test thermostat)
 - Check the holiday mode endpoints and date format first (protocol notes or a capture of the app)
+
+Done in 0.6.0b1. Measured against the app and with test writes on 23 November 2026 (clock user mode):
+
+- `/heatingCircuits/hc1/holidayMode/` has `activated`, `status`, `start`, `end` (local time, `YYYY-MM-DDTHH:MM:00`) and `temperature` (5–30 °C)
+- The app writes `start` (now), `end`, `activated` `on` and `status` `on`. The thermostat then sets uiStatus `HMD` to `on` and `TSP` to the holiday temperature (after about 10 s)
+- `activated` is the switch: writing only `activated` turns `status` and `HMD` on by itself. Writing only `status` ended the holiday after 20–30 s, also with valid dates
+- With an end date in the past the thermostat sets `activated` back to `off` right away
+- At the end date the thermostat turns `activated`, `status` and `HMD` off and goes back to the program
+- Turning off in the app writes `activated` and `status` `off` and keeps the dates
+- End dates of +90 days, +1 year and 2099-12-31 are accepted; back-to-back writes of start, end and activated work
+- The app shows the holiday only in the clock user mode; the manual mode was not tested
+
+Built as: the `holiday_mode` switch on `activated` (start now; end 2099-12-31 unless `holiday_end` is in the future; unavailable in the manual mode), a `holiday_end` datetime and a `holiday_temperature` number.
 
 ### Action to read or write any endpoint
 

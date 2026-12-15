@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntityDescription
+from homeassistant.components.datetime import DateTimeEntityDescription
 from homeassistant.components.number import NumberEntityDescription
 from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
@@ -53,3 +54,8 @@ class NefitNumberEntityDescription(NefitEntityDescription, NumberEntityDescripti
     native_min_value: float | None = None
     native_max_value: float | None = None
     native_step: float | None = None
+
+
+@dataclass
+class NefitDateTimeEntityDescription(NefitEntityDescription, DateTimeEntityDescription):
+    """Represents a nefiteasy date and time."""

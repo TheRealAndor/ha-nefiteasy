@@ -46,7 +46,7 @@ async def async_setup_entry(
         else:
             entities.append(NefitSensor(description, client, data))
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)
 
 
 class NefitSensor(NefitEntity, SensorEntity):

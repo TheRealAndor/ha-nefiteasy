@@ -32,7 +32,7 @@ async def async_setup_entry(
     for description in NUMBERS:
         entities.append(NefitNumber(description, client, data))
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)
 
 
 class NefitNumber(NefitEntity, NumberEntity):
@@ -55,6 +55,8 @@ class NefitNumber(NefitEntity, NumberEntity):
             self._attr_native_max_value = entity_description.native_max_value
         if entity_description.native_step is not None:
             self._attr_native_step = entity_description.native_step
+        if entity_description.unit is not None:
+            self._attr_native_unit_of_measurement = entity_description.unit
 
     @property
     def native_value(self) -> float | None:
@@ -64,3 +66,5 @@ class NefitNumber(NefitEntity, NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         """Update the current value."""
         self._client.nefit.put_value(self.get_endpoint(), value)
+        # Read it back, so the new value shows before the next poll.
+        self._client.nefit.get(self.get_endpoint())

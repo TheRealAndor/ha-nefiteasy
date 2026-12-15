@@ -218,7 +218,9 @@ The entity IDs below are those for the default device name **Nefit**. If you ren
 | `hot_water` | switch | **Snel warm water** in the app, for the current user mode; see *Hot water* below |
 | `hot_water_follows_program` | switch | **Volgens programma** in the app; see *Hot water* below |
 | `hot_water_program` | binary sensor | Hot water period of the program; see *Hot water* below |
-| `holiday_mode` | switch | Holiday mode; set the period in the Nefit Easy app |
+| `holiday_mode` | switch | **Vakantie** in the app; see *Holiday* below |
+| `holiday_end` | date and time | End of the holiday; see *Holiday* below |
+| `holiday_temperature` | number | Room temperature during the holiday (5–30 °C) |
 | `fireplace_mode` | switch | Other rooms stay warm while a fire burns in the room with the thermostat |
 | `today_as_sunday` / `tomorrow_as_sunday` | switch | Use the Sunday program today or tomorrow |
 | `preheating` | switch | Preheating |
@@ -228,6 +230,21 @@ The entity IDs below are those for the default device name **Nefit**. If you ren
 | `shower_timer_duration` | number | Shower time in minutes |
 | `temperature_adjustment` | number | Calibrate the measured room temperature (−2 to +2 °C) |
 | `home_entrance_detection` | switch | One switch `Presence <phone>` per phone that is set up for presence detection in the app |
+
+</details>
+
+<details>
+<summary><b>Holiday</b></summary>
+
+The entities follow **Vakantie** in the Nefit Easy app. Measured against the app in November 2026.
+
+| Entity | What it does |
+| - | - |
+| `switch.nefit_holiday_mode` | Turns the holiday on or off. On starts the holiday now and lasts **until you turn it off**, or until `holiday_end` if that is in the future. The thermostat then keeps the room at `holiday_temperature`. Off ends the holiday; the dates stay, like in the app. Attributes `start`, `end` and `active`. Unavailable in the manual user mode, like the app offers the holiday only in the clock mode. |
+| `datetime.nefit_holiday_end` | End of the holiday. At this time the thermostat ends the holiday by itself and the switch turns off. Set it before or during the holiday. |
+| `number.nefit_holiday_temperature` | Room temperature during the holiday, 10 °C by default. |
+
+The switch used to turn off again after about half a minute ([ksya#173](https://github.com/ksya/ha-nefiteasy/issues/173)): it wrote the holiday *status*, which the thermostat sets itself. The real switch is *activated*, and the thermostat only accepts it with an end date in the future. For "until turned off" the integration uses 31 December 2099 as the end date; the app shows that date.
 
 </details>
 
@@ -433,6 +450,7 @@ Based on upstream 0.4.10. The changes mainly target the unstable connection to t
 - **Connection sensor** `Bosch cloud connection` with the time and reason of outages. It has its own update signal, because Home Assistant does not notify entities after a second failed update in a row.
 - **Hot water that works** (0.5.0). The `hot_water` switch sprang back after every change ([ksya#44](https://github.com/ksya/ha-nefiteasy/issues/44)): it wrote the setting of the current user mode but showed the hot water state, which stays `on` while *follows program* is off in the app. Now the switch shows the setting it writes in both user modes, with new entities for *follows program*, the hot water state and the program. See *Hot water* under *Entities*.
 - **Burner activity sensor** (0.5.0): central heating, hot water or idle.
+- **Holiday mode that stays on** (0.6.0, [ksya#173](https://github.com/ksya/ha-nefiteasy/issues/173)): the switch no longer turns off after half a minute. It lasts until you turn it off or until the new `holiday_end`, with the new `holiday_temperature`. See *Holiday* under *Entities*.
 - **Gas usage per day, split into hot water and heating** (0.5.0, [ksya#194](https://github.com/ksya/ha-nefiteasy/issues/194)): statistics for the Energy dashboard with about a year of history, and sensors for yesterday. See *Gas usage* under *Examples*.
 - **Options** (0.5.0): change the temperature limits, the poll interval and the request timeout after setup, without editing the code ([ksya#213](https://github.com/ksya/ha-nefiteasy/issues/213), [ksya#47](https://github.com/ksya/ha-nefiteasy/issues/47)).
 - **Diagnostics download** (*Settings → Devices & services → Nefit Easy (Bosch) → ⋮ → Download diagnostics*) with connection state, timeouts, polled endpoints and values. Serial number, access key, password and presence phone names are removed.

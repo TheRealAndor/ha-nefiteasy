@@ -11,7 +11,7 @@ Ideas and open work for upcoming versions. Tick an item when it ships and mentio
 - [ ] Dutch translation and translatable entity names
 - [x] Gas usage per day, split into hot water and heating
 - [ ] Gas usage for LPG and the full history
-- [ ] Holiday mode that does not switch off after a minute
+- [x] Holiday mode that does not switch off after a minute
 - [ ] Action to read or write any endpoint
 - [ ] Icons for the Manual and Clock presets
 - [ ] Hot water off while sleeping and after leaving
@@ -35,8 +35,8 @@ Ideas and open work for upcoming versions. Tick an item when it ships and mentio
 - [ ] Keep up with upstream
 - [ ] Offer the connection fixes upstream
 - [ ] Mention in ksya#479 that this fork fixed it
-- [ ] Delete the suppress-legacy-xmpp-warning branch
-- [ ] Share the hot water findings in ksya#44
+- [x] Delete the suppress-legacy-xmpp-warning branch
+- [x] Share the hot water findings in ksya#44
 
 ## ✨ Features
 
@@ -96,6 +96,19 @@ Turning on `holiday_mode` from Home Assistant switches it off again after about 
 - When turning on, also write a start and end date, for example from now until a configurable number of days ahead, or until it is turned off
 - Expose the end date (`/heatingCircuits/hc1/holidayMode/end`, datetime) and the holiday temperature (`holidayMode/temperature`, number, 10.0 °C on the test thermostat)
 - Check the holiday mode endpoints and date format first (protocol notes or a capture of the app)
+
+Done in 0.6.0b1. Measured against the app and with test writes on 23 November 2026 (clock user mode):
+
+- `/heatingCircuits/hc1/holidayMode/` has `activated`, `status`, `start`, `end` (local time, `YYYY-MM-DDTHH:MM:00`) and `temperature` (5–30 °C)
+- The app writes `start` (now), `end`, `activated` `on` and `status` `on`. The thermostat then sets uiStatus `HMD` to `on` and `TSP` to the holiday temperature (after about 10 s)
+- `activated` is the switch: writing only `activated` turns `status` and `HMD` on by itself. Writing only `status` ended the holiday after 20–30 s, also with valid dates
+- With an end date in the past the thermostat sets `activated` back to `off` right away
+- At the end date the thermostat turns `activated`, `status` and `HMD` off and goes back to the program
+- Turning off in the app writes `activated` and `status` `off` and keeps the dates
+- End dates of +90 days, +1 year and 2099-12-31 are accepted; back-to-back writes of start, end and activated work
+- The app shows the holiday only in the clock user mode; the manual mode was not tested
+
+Built as: the `holiday_mode` switch on `activated` (start now; end 2099-12-31 unless `holiday_end` is in the future; unavailable in the manual mode), a `holiday_end` datetime and a `holiday_temperature` number.
 
 ### Action to read or write any endpoint
 
@@ -209,9 +222,10 @@ Review can take months.
 
 ### Keep up with upstream
 
-Upstream `dev` is still active. Changes not in this fork yet:
+Upstream `dev` is still active. Checked on 23 November 2026:
 
-- `c10a487` Fetch data before setting up the platforms (ksya#484, wrburton)
+- Taken over in 0.5.0: pylint 4.1.3 (ksya#475) and pytest-homeassistant-custom-component 0.13.375 (ksya#478). The Python 3.14 workflow change (ksya#483) was already in this fork
+- Not taken over: `c10a487` Fetch data before setting up the platforms (ksya#484). This fork refreshes after the platforms are set up, because the entities register the endpoints to poll when they are added. The climate entity now returns no temperature until the first status arrives, which fixes the same flaky test
 - Open: ksya#480 (split the connection and coordinator out of `__init__.py`), ksya#481 (recover from drops and outages), ksya#482 (presence lookup failure). These overlap with this fork's connection changes; compare and take over what is better
 
 Check `git log dev..upstream/dev` now and then.
@@ -228,6 +242,10 @@ ksya#479 reports the deprecated `CONN_CLASS_CLOUD_POLL` constant. This fork remo
 
 ksya#44 ("Hot water switch not working") is open since 2021. A short comment with the measurements (see *Verify the hot water switch*) and a pointer to this fork helps others with the same question.
 
+Done on 23 November 2026: [comment](https://github.com/ksya/ha-nefiteasy/issues/44#issuecomment-7099240835) with the mapping, the cause and an offer of a PR to RobBie1221.
+
 ### Delete the suppress-legacy-xmpp-warning branch
 
 The branch is merged into `dev` (v0.4.10.3) and can be deleted on GitHub.
+
+Done on 23 November 2026. Its only commit was in `dev` with another hash (`54846c2`).

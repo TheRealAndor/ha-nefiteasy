@@ -128,7 +128,8 @@ async def nefit_wrapper(nefit_mock, hass, nefit_config):
     nefit_mock.return_value = client
 
     await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
+    # The first poll runs as a background task after setup.
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     return client
 

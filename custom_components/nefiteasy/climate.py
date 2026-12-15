@@ -52,7 +52,7 @@ async def async_setup_entry(
 
     entities.append(NefitThermostat(client, config_entry.data))
 
-    async_add_entities(entities, update_before_add=True)
+    async_add_entities(entities)
 
 
 class NefitThermostat(CoordinatorEntity[NefitEasy], ClimateEntity):

@@ -50,8 +50,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: NefitEasyConfigEntry) ->
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
 
     # The entities register the endpoints to poll when they are added, so the
-    # first full poll runs after the platforms are set up.
-    await client.async_refresh()
+    # first full poll runs after the platforms are set up. It takes one cloud
+    # request per endpoint, one after another, and waits for the presence
+    # probing (same lock): about ten seconds. Run it in the background so
+    # Home Assistant does not wait for it at startup; the entities start
+    # without values and fill in when the poll is done.
+    entry.async_create_background_task(
+        hass,
+        client.async_refresh(),
+        name=f"nefiteasy first poll {entry.entry_id}",
+    )
 
     return True
 

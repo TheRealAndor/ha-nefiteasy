@@ -42,6 +42,40 @@ async def test_load_unload_entry(mock_class, hass: HomeAssistant):
 
 
 @patch("custom_components.nefiteasy.coordinator.NefitCore")
+async def test_setup_does_not_wait_for_first_poll(mock_class, hass: HomeAssistant):
+    """Setup finishes while the first poll of the Bosch cloud is still running."""
+    client = ClientMock(mock_class)
+    mock_class.return_value = client
+
+    config_entry = MockConfigEntry(domain="nefiteasy", data=entry_data)
+    config_entry.add_to_hass(hass)
+
+    poll_started = asyncio.Event()
+    release_poll = asyncio.Event()
+    polls_done = []
+
+    async def slow_poll(self):
+        poll_started.set()
+        await release_poll.wait()
+        polls_done.append(True)
+        return self._data
+
+    with patch(
+        "custom_components.nefiteasy.coordinator.NefitEasy._async_poll", slow_poll
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        assert config_entry.state == config_entries.ConfigEntryState.LOADED
+
+        await asyncio.wait_for(poll_started.wait(), timeout=5)
+        assert not polls_done
+
+        release_poll.set()
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert polls_done
+
+
+@patch("custom_components.nefiteasy.coordinator.NefitCore")
 async def test_setup_connection_fail_timeout(mock_class, hass: HomeAssistant):
     """Test setup connection with timeout failure."""
     client = ClientMock(mock_class)

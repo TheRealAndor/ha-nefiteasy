@@ -23,10 +23,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
 
-from custom_components.nefiteasy.datetime import (
-    format_holiday_date,
-    parse_holiday_date,
-)
+from custom_components.nefiteasy.datetime import format_holiday_date, parse_holiday_date
 
 H = "/heatingCircuits/hc1/holidayMode/"
 SWITCH = "switch.nefiteasy_123456789_holiday_mode"

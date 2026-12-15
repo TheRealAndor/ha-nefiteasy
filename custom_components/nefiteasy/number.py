@@ -32,7 +32,7 @@ async def async_setup_entry(
     for description in NUMBERS:
         entities.append(NefitNumber(description, client, data))
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)
 
 
 class NefitNumber(NefitEntity, NumberEntity):

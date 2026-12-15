@@ -32,7 +32,7 @@ async def async_setup_entry(
     for description in SELECTS:
         entities.append(NefitSelect(description, client, data))
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)
 
 
 class NefitSelect(NefitEntity, SelectEntity):
